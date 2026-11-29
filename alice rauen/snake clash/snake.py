@@ -195,19 +195,20 @@ class Snake:
         text_rect.midbottom=face_rect.midtop
         screen.blit(text_surf,text_rect)
 
-    def add_seg(self):
-        if self._next_color_i >= len(self._color_list) or self._next_color_i < 0:
-            self._color_i_delta *= -1
-            self._next_color_i += 2 * self._color_i_delta
-        tail_pos = self._seg_list[-1].pos
-        if len(self._move_list) > 0:
-            last_move = self._move_list[-1]
-        else:
-            last_move = pygame.math.Vector2(0, 0)
-        new_seg=Segment(tail_pos + -last_move * self._speed, self._color_list[self._next_color_i], self._seg_size // 2)
-        self._seg_list.append(new_seg)
-        self._move_list.append(pygame.math.Vector2(0, 0))
-        self._next_color_i += self._color_i_delta
+    def add_seg(self, seg_count = 1):
+        for seg_num in range(seg_count):
+            if self._next_color_i >= len(self._color_list) or self._next_color_i < 0:
+                self._color_i_delta *= -1
+                self._next_color_i += 2 * self._color_i_delta
+            tail_pos = self._seg_list[-1].pos
+            if len(self._move_list) > 0:
+                last_move = self._move_list[-1]
+            else:
+                last_move = pygame.math.Vector2(0, 0)
+            new_seg=Segment(tail_pos + -last_move * self._speed, self._color_list[self._next_color_i], self._seg_size // 2)
+            self._seg_list.append(new_seg)
+            self._move_list.append(pygame.math.Vector2(0, 0))
+            self._next_color_i += self._color_i_delta
 
     def remove_segs(self, seg_index):
         assert(0 <= seg_index < len(self._seg_list))

@@ -39,9 +39,8 @@ def run(len_to_win):
         left_ctrl=pygame.K_a,
         right_ctrl=pygame.K_d
     )
-    max_cpus = 1
     snakecpus=[]
-    for i in range(max_cpus):
+    for i in range(MAX_CPUS):
         snakecpus.append(SnakeCpu())
 
     # FOOD STUFF
@@ -81,16 +80,20 @@ def run(len_to_win):
 
     def collision_with_food(mouth_rect)->None:
         # it checks if it eats any of the food
-        food_index=mouth_rect.collidelist(food_rects)
-        if food_index != -1: # -1 means we ate no food
-            # if we DID eat food...
-            # make the food react to being eaten (get rid of the piece that was eaten)
-            food.pop(food_index) # ...remove the eaten food from the list
-            food_rects.pop(food_index) # ...remove the corresponding rectangle
-            eaten_color=food_colors.pop(food_index) # ...remove the corresponding color
-            return True
+        food_index_list=mouth_rect.collidelistall(food_rects)
+        if len(food_index_list) > 0: # -1 means we ate no food
+            list_index = len(food_index_list) - 1
+            while list_index >= 0:
+                food_index = food_index_list[list_index]
+                # if we DID eat food...
+                # make the food react to being eaten (get rid of the piece that was eaten)
+                food.pop(food_index) # ...remove the eaten food from the list
+                food_rects.pop(food_index) # ...remove the corresponding rectangle
+                eaten_color=food_colors.pop(food_index) # ...remove the corresponding color
+                list_index -= 1
+            return len(food_index_list)
         else:
-            return False
+            return 0
 
     def collision_with_snake(this_snake, other_snake):
         eat_collision = this_snake.hitbox.collidelist(other_snake.hurtboxes)
@@ -137,7 +140,7 @@ def run(len_to_win):
         keys = pygame.key.get_pressed()
         snakepigs.update(keys)
         snakesheep.update(keys)
-        for i in range(max_cpus):
+        for i in range(MAX_CPUS):
             snakecpus[i].update()
             # if the snake goes offscreen...
             head_onscreen=SCREEN_RECT.collidepoint(snakecpus[i].head.pos.x,snakecpus[i].head.pos.y)
@@ -147,8 +150,9 @@ def run(len_to_win):
 
         if snakepigs.hitbox is not None:
             # check if they ate any food
-            if collision_with_food(snakepigs.hitbox):
-                snakepigs.add_seg()
+            eaten = collision_with_food(snakepigs.hitbox)
+            if eaten > 0:
+                snakepigs.add_seg(eaten)
             # check if they ate the other player
             collision_with_snake(snakepigs,snakesheep)
             # check for interactions with cpu snakes
@@ -159,8 +163,9 @@ def run(len_to_win):
                 
         if snakesheep.hitbox is not None:
             # check if they ate any food
-            if collision_with_food(snakesheep.hitbox):
-                snakesheep.add_seg()
+            eaten = collision_with_food(snakesheep.hitbox)
+            if eaten > 0:
+                snakesheep.add_seg(eaten)
             # check if they ate the other player
             collision_with_snake(snakesheep,snakepigs)
             # check for interactions with cpu snakes
@@ -171,8 +176,9 @@ def run(len_to_win):
 
         for cpu in snakecpus:
             if cpu.hitbox is not None:
-                if collision_with_food(cpu.hitbox):
-                    cpu.add_seg()
+                eaten = collision_with_food(cpu.hitbox)
+                if eaten > 0:
+                    cpu.add_seg(eaten)
 
         # DRAW THE GAME
 
@@ -182,7 +188,7 @@ def run(len_to_win):
         # draw_snake(screen)
         snakepigs.draw(screen)
         snakesheep.draw(screen)
-        for i in range(max_cpus):
+        for i in range(MAX_CPUS):
             snakecpus[i].draw(screen)
         draw_food()
 
@@ -227,4 +233,4 @@ def run(len_to_win):
     pygame.quit()
 
 if __name__ == "__main__":
-    run(2500)
+    run(FOOD_TO_WIN)
