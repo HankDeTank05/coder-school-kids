@@ -41,6 +41,8 @@ class MySprite(pygame.sprite.Sprite):
         # draws the corner position before applying offset
         pygame.draw.circle(screen, 'gray', self.rect.topleft - self._draw_offset, 5)
 
+    # TODO: remove the following three functions when safe
+
     def move_to(self, to_pos: pygame.math.Vector2) -> None:
         old_pos = deepcopy(self.rect.topleft)
         self.rect.topleft = to_pos + self._draw_offset
