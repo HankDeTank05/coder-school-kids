@@ -5,21 +5,23 @@ from common import *
 from gamemath import tiles_to_pixels
 from convenience import load_sprite
 from sprite_data import load_my_sprite
+from mysprite import MySprite
+from gameobject import GameObject
 
-class Player(pygame.sprite.Sprite):
-    _sprites: dict[str, list[pygame.Surface]]
+class Player(GameObject):
+    _sprites: dict[str, list[MySprite]]
     _anim_frame: int
     _anim_frame_time: float
     _anim_name: str
     _speed: int
-    _current_screen: pygame.math.Vector2 
+    _current_screen: pygame.math.Vector2
 
     def __init__(self):
-        self.rect = pygame.Rect(
-            pygame.math.Vector2(0,0), # this is in px, not tiles
-            pygame.math.Vector2(TILE_WIDTH_PX, TILE_HEIGHT_PX)
-        )
-        # 72.png, 74.png, 76.png
+        super().__init__()
+        # self.rect = pygame.Rect(
+        #     pygame.math.Vector2(0,0), # this is in px, not tiles
+        #     pygame.math.Vector2(TILE_WIDTH_PX, TILE_HEIGHT_PX)
+        # )
         self._sprites = {
             'walk up': [
                 load_my_sprite('walk up 0'),
@@ -111,22 +113,23 @@ class Player(pygame.sprite.Sprite):
             pos_delta = pos_delta.normalize()
         
         # move player
-        self.rect.move_ip(pos_delta * self._speed * frame_time)
+        # self.rect.move_ip(pos_delta * self._speed * frame_time)
+        self.pos += pos_delta * self._speed * frame_time
 
         # stay on screen
-        if self.rect.left < SCREEN_RECT.left:
-            self.rect.left = SCREEN_RECT.left
-        elif self.rect.right > SCREEN_RECT.right:
-            self.rect.right = SCREEN_RECT.right
+        if self.left < SCREEN_RECT.left:
+            self.left = SCREEN_RECT.left
+        elif self.right > SCREEN_RECT.right:
+            self.right = SCREEN_RECT.right
         
-        if self.rect.top < SCREEN_RECT.top:
-            self.rect.top = SCREEN_RECT.top
-        elif self.rect.bottom > SCREEN_RECT.bottom:
-            self.rect.bottom = SCREEN_RECT.bottom
+        if self.top < SCREEN_RECT.top:
+            self.top = SCREEN_RECT.top
+        elif self.bottom > SCREEN_RECT.bottom:
+            self.bottom = SCREEN_RECT.bottom
                     
     def draw(self, screen: pygame.Surface):
-        #pygame.draw.rect(screen, (0,255,0), self.rect, width=1) # makes rectangle around player
-        screen.blit(self.image, self.rect) # puts sprite on screen
+        # pygame.draw.rect(screen, (0,255,0), self.rect, width=1) # makes rectangle around player
+        screen.blit(self.__image, ) # puts sprite on screen
     
 
     # accessors
@@ -137,7 +140,9 @@ class Player(pygame.sprite.Sprite):
     # mutators
 
     def spawn_at_tile(self, tile_pos: pygame.math.Vector2):
-        self.rect.topleft = tiles_to_pixels(tile_pos)
+        # self.__image.move_to(tiles_to_pixels(tile_pos=tile_pos))
+        px_pos = tiles_to_pixels(tile_pos=tile_pos)
+        self.pos = px_pos
 
     def screen_trans_left(self) -> None:
         self._current_screen.x -= 1
@@ -157,4 +162,3 @@ class Player(pygame.sprite.Sprite):
 
     def set_current_screen(self, current_screen: pygame.math.Vector2) -> None:
         self._current_screen = current_screen
-        
